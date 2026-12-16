@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Data — BizInsight AI{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Upload Sales Data</h1>
+    <p>Select a CSV or Excel (.xlsx) file to clean, preview, and analyze your sales metrics.</p>
+
+    {% if error %}
+    <div class="alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+        <label for="sales-file" class="file-label">Choose CSV or Excel file:</label>
+        <input type="file" id="sales-file" name="file" accept=".csv,.xlsx" required>
+        <p id="file-name-preview" class="muted-text">No file selected yet.</p>
+        <button type="submit" class="btn">Upload &amp; Preview</button>
+    </form>
+</section>
+
+{% if summary %}
+<section class="kpi-grid">
+    <div class="card kpi-card">
+        <span class="kpi-label">Original Rows</span>
+        <h2 class="kpi-value">{{ summary.original_rows }}</h2>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Duplicates Removed</span>
+        <h2 class="kpi-value">{{ summary.duplicates_removed }}</h2>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Invalid / Missing Removed</span>
+        <h2 class="kpi-value">{{ summary.invalid_rows_removed }}</h2>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Clean Rows Ready</span>
+        <h2 class="kpi-value">{{ summary.cleaned_rows }}</h2>
+    </div>
+</section>
+{% endif %}
+
+{% if preview_table %}
+<section class="card">
+    <h2>Cleaned Data Preview: {{ filename }}</h2>
+    <p class="muted-text">Showing up to 10 cleaned rows ({{ total_rows }} rows, {{ total_cols }} columns ready for analysis).</p>
+    <div class="table-wrapper">
+        {{ preview_table | safe }}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

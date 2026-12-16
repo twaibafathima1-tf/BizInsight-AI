@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Reports — BizInsight AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Saved Reports</h1>
+    <p class="muted-text">History of uploaded datasets stored in SQLite with downloadable summaries.</p>
+</div>
+
+<section class="card">
+    {% if reports %}
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Uploaded On</th>
+                    <th>Orders</th>
+                    <th>Total Revenue</th>
+                    <th>Profit Margin</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.filename }}</td>
+                    <td>{{ report.uploaded_at }}</td>
+                    <td>{{ report.total_orders }}</td>
+                    <td>₹{{ "{:,.2f}".format(report.total_revenue) }}</td>
+                    <td>{{ report.profit_margin }}%</td>
+                    <td><a href="/download_report/{{ report.id }}" class="btn-small">Download</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted-text">No reports saved yet. <a href="/upload">Upload your first sales file</a> to get started.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+bizinsight.db
+data/latest_cleaned.csv
+.env

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Welcome to {{ app_name }}</h1>
+    <p>{{ tagline }}</p>
+    <a href="/upload" class="btn">Upload Sales Data</a>
+</section>
+
+<section class="cards-grid">
+    <div class="card">
+        <h3>1. Upload CSV or Excel</h3>
+        <p>Import your sales records, clean missing values, and preview data instantly.</p>
+    </div>
+    <div class="card">
+        <h3>2. Business Analytics</h3>
+        <p>Track revenue, gross profit, profit margins, and top-performing products.</p>
+    </div>
+    <div class="card">
+        <h3>3. AI Assistant</h3>
+        <p>Ask questions in plain English and get recommendations from real metrics.</p>
+    </div>
+</section>
+{% endblock %}

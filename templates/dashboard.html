@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — BizInsight AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Sales Dashboard</h1>
+    <p class="muted-text">Key performance metrics and interactive charts from your cleaned dataset.</p>
+</div>
+
+{% if not has_data %}
+<section class="card">
+    <p class="muted-text">No cleaned dataset found yet. <a href="/upload">Upload a sales CSV or Excel file</a> first.</p>
+</section>
+{% else %}
+<section class="card" style="margin-bottom: 1.5rem;">
+    <form method="GET" action="/dashboard" class="filter-bar">
+        <div class="filter-group">
+            <label for="start_date">Start Date</label>
+            <input type="date" id="start_date" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="filter-group">
+            <label for="end_date">End Date</label>
+            <input type="date" id="end_date" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="filter-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="All">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn">Apply Filters</button>
+        <a href="/dashboard" class="btn-secondary">Reset</a>
+    </form>
+</section>
+
+{% if not kpis %}
+<section class="card">
+    <p class="muted-text">No sales orders match those filters. Try widening your dates or clicking <strong>Reset</strong>.</p>
+</section>
+{% else %}
+<section class="kpi-grid">
+    <div class="card kpi-card">
+        <span class="kpi-label">Total Revenue</span>
+        <h2 class="kpi-value">₹{{ "{:,.2f}".format(kpis.total_revenue) }}</h2>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Gross Profit</span>
+        <h2 class="kpi-value">₹{{ "{:,.2f}".format(kpis.gross_profit) }}</h2>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Profit Margin</span>
+        <h2 class="kpi-value">{{ kpis.profit_margin }}%</h2>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Total Orders</span>
+        <h2 class="kpi-value">{{ kpis.total_orders }}</h2>
+    </div>
+</section>
+
+<section class="cards-grid">
+    <div class="card">
+        {{ charts.trend_chart | safe }}
+    </div>
+    <div class="card">
+        {{ charts.category_chart | safe }}
+    </div>
+    <div class="card">
+        {{ charts.region_chart | safe }}
+    </div>
+</section>
+
+<section class="card" style="margin-top: 1.5rem;">
+    <h3>Top Performing Products</h3>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Units Sold</th>
+                    <th>Revenue</th>
+                    <th>Gross Profit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in charts.top_products %}
+                <tr>
+                    <td>{{ item.Product }}</td>
+                    <td>{{ item.Quantity | int }}</td>
+                    <td>₹{{ "{:,.2f}".format(item.Revenue) }}</td>
+                    <td>₹{{ "{:,.2f}".format(item.Profit) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+<section class="card ai-section">
+    <h3>AI Business Assistant</h3>
+    <p style="margin: 0.5rem 0 1rem;">{{ ai_insights.summary }}</p>
+
+    <h4>Key Trends</h4>
+    <ul class="ai-list">
+        {% for trend in ai_insights.trends %}
+        <li>{{ trend }}</li>
+        {% endfor %}
+    </ul>
+
+    <h4>Recommended Actions</h4>
+    <ul class="ai-list">
+        {% for action in ai_insights.actions %}
+        <li>{{ action }}</li>
+        {% endfor %}
+    </ul>
+
+    <form method="GET" action="/dashboard" class="ai-form">
+        <input type="hidden" name="start_date" value="{{ start_date }}">
+        <input type="hidden" name="end_date" value="{{ end_date }}">
+        <input type="hidden" name="category" value="{{ selected_category }}">
+        <input type="text" name="question" value="{{ question }}" placeholder="Ask about revenue, profit, top product, region, or actions...">
+        <button type="submit" class="btn">Ask AI</button>
+    </form>
+
+    {% if ai_answer %}
+    <div class="ai-answer-box">
+        <strong>AI Answer:</strong> {{ ai_answer }}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
