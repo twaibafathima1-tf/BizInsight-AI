@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Login — BizInsight AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
+  <h2 style="margin-top: 0;">Welcome back</h2>
+  <p style="color: #555; margin-bottom: 20px;">Log in to view your private dashboard and reports.</p>
+
+  {% if error %}
+    <div style="background: #fee2e2; color: #b91c1c; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px;">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('login') }}">
+    <div style="margin-bottom: 14px;">
+      <label for="email" style="display: block; font-weight: 600; margin-bottom: 6px;">Email</label>
+      <input type="email" id="email" name="email" required placeholder="you@example.com"
+             style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <label for="password" style="display: block; font-weight: 600; margin-bottom: 6px;">Password</label>
+      <input type="password" id="password" name="password" required placeholder="Your password"
+             style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box;">
+    </div>
+
+    <button type="submit" style="width: 100%; padding: 11px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+      Log In
+    </button>
+  </form>
+
+  <p style="text-align: center; margin-top: 18px; color: #555;">
+    New to BizInsight AI? <a href="{{ url_for('register') }}" style="color: #0284c7; font-weight: 600;">Create an account</a>
+  </p>
+</div>
+{% endblock %}

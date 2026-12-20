@@ -11,9 +11,16 @@
         <a href="/" class="brand">BizInsight AI</a>
         <ul class="nav-links">
             <li><a href="/">Home</a></li>
-            <li><a href="/upload">Upload</a></li>
-            <li><a href="/dashboard">Dashboard</a></li>
-            <li><a href="/reports">Reports</a></li>
+            {% if current_user %}
+                <li><a href="/upload">Upload</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/reports">Reports</a></li>
+                <li><span style="color: #93c5fd; font-size: 0.9rem;">Hi, {{ current_user.name }}</span></li>
+                <li><a href="/logout">Logout</a></li>
+            {% else %}
+                <li><a href="/login">Login</a></li>
+                <li><a href="/register">Sign Up</a></li>
+            {% endif %}
         </ul>
     </nav>
 
