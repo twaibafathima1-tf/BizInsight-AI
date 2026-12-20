@@ -148,6 +148,26 @@ def upload():
     return render_template("upload.html")
 
 
+@app.route("/load_demo", methods=["POST"])
+@login_required
+def load_demo():
+    demo_path = os.path.join(config.UPLOAD_FOLDER, "sample_sales.csv")
+    if not os.path.exists(demo_path):
+        return render_template("upload.html", error="Demo file (sample_sales.csv) was not found.")
+
+    df = pd.read_csv(demo_path)
+    cleaned_df, _ = clean_sales_data(df)
+    if cleaned_df is None or cleaned_df.empty:
+        return render_template("upload.html", error="Could not load demo data.")
+
+    cleaned_df.to_csv(get_user_cleaned_path(), index=False)
+    kpis = calculate_kpis(cleaned_df)
+    exec_summary = generate_executive_summary(cleaned_df)["summary"]
+    save_report("sample_sales.csv (Demo)", kpis, exec_summary, user_id=session["user_id"])
+
+    return redirect(url_for("dashboard"))
+
+
 @app.route("/dashboard")
 @login_required
 def dashboard():

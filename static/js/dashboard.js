@@ -23,3 +23,22 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
+// ===== Dark / Light Mode Toggle (saved in localStorage) =====
+document.addEventListener("DOMContentLoaded", () => {
+    const toggleBtn = document.getElementById("theme-toggle");
+    if (!toggleBtn) return;
+
+    const applyTheme = (isDark) => {
+        document.body.classList.toggle("dark-mode", isDark);
+        toggleBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    };
+
+    const savedTheme = localStorage.getItem("bizinsight_theme");
+    applyTheme(savedTheme === "dark");
+
+    toggleBtn.addEventListener("click", () => {
+        const isDark = !document.body.classList.contains("dark-mode");
+        localStorage.setItem("bizinsight_theme", isDark ? "dark" : "light");
+        applyTheme(isDark);
+    });
+});
