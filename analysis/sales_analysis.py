@@ -16,7 +16,6 @@ def build_forecast_chart(by_date, days_ahead=30):
     if len(temp) < 2:
         return "", None
 
-    # Convert dates to numeric day offsets for linear regression
     start_date = temp["Date_dt"].min()
     x_hist = (temp["Date_dt"] - start_date).dt.days.to_numpy(dtype=float)
     y_hist = temp["Revenue"].to_numpy(dtype=float)
@@ -48,12 +47,18 @@ def build_forecast_chart(by_date, days_ahead=30):
         )
     )
     forecast_fig.update_layout(
-        title="30-Day Revenue Forecast (Linear Trend)",
+        title="30-Day Revenue Forecast",
         xaxis_title="Date",
         yaxis_title="Revenue (₹)",
-        margin=dict(l=20, r=20, t=45, b=20),
-        height=340,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        margin=dict(l=20, r=20, t=50, b=75),
+        height=360,
+        legend=dict(
+            orientation="h",
+            yanchor="top",
+            y=-0.26,
+            xanchor="center",
+            x=0.5,
+        ),
     )
 
     forecast_total = round(float(np.sum(y_future)), 2)
@@ -67,7 +72,6 @@ def build_charts_and_breakdowns(df):
 
     df = add_financial_columns(df)
 
-    # 1. Grouped breakdowns using Pandas groupby()
     by_date = (
         df.groupby("Date", as_index=False)[["Revenue", "Profit"]]
         .sum()
@@ -89,7 +93,6 @@ def build_charts_and_breakdowns(df):
         .sort_values("Revenue", ascending=False)
     )
 
-    # 2. Interactive Plotly charts
     trend_fig = px.line(
         by_date,
         x="Date",

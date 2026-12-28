@@ -427,3 +427,28 @@ body.dark-mode .btn-primary {
 body.dark-mode .navbar a {
     color: #f8fafc !important;
 }
+/* ===== Mobile UI Polish: AI Input & Overflow Fixes ===== */
+.ai-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ai-form input[type="text"] {
+    min-width: 0 !important;
+    width: 100%;
+    flex: 1 1 200px;
+    box-sizing: border-box;
+}
+
+.card,
+.cards-grid > .card {
+    overflow-x: auto;
+    box-sizing: border-box;
+}
+
+.filter-bar input,
+.filter-bar select {
+    max-width: 100%;
+    box-sizing: border-box;
+}
