@@ -2,6 +2,7 @@ import os
 from functools import wraps
 import pandas as pd
 from flask import Flask, Response, redirect, render_template, request, session, url_for
+from fpdf import FPDF
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 import config
@@ -36,6 +37,11 @@ def login_required(view):
 
 def get_user_cleaned_path():
     return os.path.join(config.UPLOAD_FOLDER, f"user_{session['user_id']}_cleaned.csv")
+
+
+def pdf_safe(text):
+    """Replace characters unsupported by built-in PDF Helvetica font."""
+    return str(text).replace("₹", "Rs. ").encode("latin-1", "replace").decode("latin-1")
 
 
 @app.context_processor
@@ -252,6 +258,68 @@ def download_report(report_id):
         content,
         mimetype="text/plain; charset=utf-8",
         headers={"Content-Disposition": f"attachment; filename=bizinsight_report_{report_id}.txt"},
+    )
+
+
+@app.route("/download_report_pdf/<int:report_id>")
+@login_required
+def download_report_pdf(report_id):
+    report = get_report_by_id(report_id, user_id=session["user_id"])
+    if not report:
+        return "Report not found", 404
+
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
+
+    # Header bar
+    pdf.set_fill_color(15, 23, 42)
+    pdf.rect(0, 0, 210, 32, "F")
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 20)
+    pdf.set_xy(15, 9)
+    pdf.cell(0, 10, "BizInsight AI - Sales Report")
+    pdf.set_font("Helvetica", "", 10)
+    pdf.set_xy(15, 20)
+    pdf.cell(0, 6, pdf_safe(f"Generated for: {report['filename']}   |   Date: {report['uploaded_at']}"))
+
+    # KPI Summary
+    pdf.set_text_color(15, 23, 42)
+    pdf.set_xy(15, 42)
+    pdf.set_font("Helvetica", "B", 13)
+    pdf.cell(0, 8, "Key Performance Metrics", ln=True)
+    pdf.ln(2)
+
+    pdf.set_font("Helvetica", "", 11)
+    pdf.set_fill_color(241, 245, 249)
+    metrics = [
+        ("Total Orders", str(report["total_orders"])),
+        ("Total Revenue", f"Rs. {report['total_revenue']:,.2f}"),
+        ("Gross Profit", f"Rs. {report['gross_profit']:,.2f}"),
+        ("Profit Margin", f"{report['profit_margin']}%"),
+    ]
+    for label, value in metrics:
+        pdf.set_x(15)
+        pdf.set_font("Helvetica", "B", 11)
+        pdf.cell(60, 9, label, border=1, fill=True)
+        pdf.set_font("Helvetica", "", 11)
+        pdf.cell(120, 9, pdf_safe(value), border=1, ln=True)
+
+    # Executive Summary
+    pdf.ln(8)
+    pdf.set_x(15)
+    pdf.set_font("Helvetica", "B", 13)
+    pdf.cell(0, 8, "Executive Summary", ln=True)
+    pdf.ln(2)
+    pdf.set_x(15)
+    pdf.set_font("Helvetica", "", 11)
+    pdf.multi_cell(180, 7, pdf_safe(report["summary_text"]))
+
+    pdf_bytes = bytes(pdf.output())
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=bizinsight_report_{report_id}.pdf"},
     )
 
 

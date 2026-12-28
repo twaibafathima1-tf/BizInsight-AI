@@ -1,43 +1,51 @@
 {% extends "base.html" %}
-
-{% block title %}Reports — BizInsight AI{% endblock %}
+{% block title %}Saved Reports — BizInsight AI{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Saved Reports</h1>
-    <p class="muted-text">History of uploaded datasets stored in SQLite with downloadable summaries.</p>
-</div>
+<div class="card" style="max-width: 900px; margin: 24px auto; padding: 28px; border-radius: 12px; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
+    <h1 style="margin-top: 0;">Saved Reports</h1>
+    <p style="color: #555;">Every sales upload saves a private snapshot here so you can download it anytime as a <strong>PDF</strong> or <strong>TXT</strong> file.</p>
 
-<section class="card">
     {% if reports %}
-    <div class="table-wrapper">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>File Name</th>
-                    <th>Uploaded On</th>
-                    <th>Orders</th>
-                    <th>Total Revenue</th>
-                    <th>Profit Margin</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for report in reports %}
-                <tr>
-                    <td>{{ report.filename }}</td>
-                    <td>{{ report.uploaded_at }}</td>
-                    <td>{{ report.total_orders }}</td>
-                    <td>₹{{ "{:,.2f}".format(report.total_revenue) }}</td>
-                    <td>{{ report.profit_margin }}%</td>
-                    <td><a href="/download_report/{{ report.id }}" class="btn-small">Download</a></td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+        <div style="display: grid; gap: 16px; margin-top: 20px;">
+            {% for r in reports %}
+                <div class="card" style="padding: 18px; border: 1px solid #e2e8f0; border-radius: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h3 style="margin: 0 0 4px;">{{ r.filename }}</h3>
+                            <small style="color: #64748b;">Uploaded on {{ r.uploaded_at }}</small>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a href="{{ url_for('download_report_pdf', report_id=r.id) }}" class="btn btn-primary"
+                               style="padding: 8px 14px; background: #0284c7; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem;">
+                                Download PDF
+                            </a>
+                            <a href="{{ url_for('download_report', report_id=r.id) }}" class="btn"
+                               style="padding: 8px 14px; background: #475569; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem;">
+                                Download TXT
+                            </a>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 18px; margin: 14px 0 10px; font-size: 0.95rem;">
+                        <span><strong>Orders:</strong> {{ r.total_orders }}</span>
+                        <span><strong>Revenue:</strong> ₹{{ "%.2f"|format(r.total_revenue) }}</span>
+                        <span><strong>Gross Profit:</strong> ₹{{ "%.2f"|format(r.gross_profit) }}</span>
+                        <span><strong>Margin:</strong> {{ r.profit_margin }}%</span>
+                    </div>
+
+                    <p style="margin: 8px 0 0; color: #475569; font-size: 0.95rem;">{{ r.summary_text }}</p>
+                </div>
+            {% endfor %}
+        </div>
     {% else %}
-    <p class="muted-text">No reports saved yet. <a href="/upload">Upload your first sales file</a> to get started.</p>
+        <div style="text-align: center; padding: 32px 16px;">
+            <p style="color: #64748b;">No reports saved yet.</p>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary"
+               style="display: inline-block; padding: 10px 18px; background: #0284c7; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                Upload Sales Data
+            </a>
+        </div>
     {% endif %}
-</section>
+</div>
 {% endblock %}
