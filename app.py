@@ -2,7 +2,7 @@ import os
 from functools import wraps
 import pandas as pd
 from flask import Flask, Response, redirect, render_template, request, session, url_for
-from fpdf import FPDF
+from fpdf import FPDF, XPos, YPos
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 import config
@@ -35,8 +35,11 @@ def login_required(view):
     return wrapped_view
 
 
-def get_user_cleaned_path():
-    return os.path.join(config.UPLOAD_FOLDER, f"user_{session['user_id']}_cleaned.csv")
+def get_user_cleaned_path(report_id=None):
+    uid = session["user_id"]
+    if report_id is not None:
+        return os.path.join(config.UPLOAD_FOLDER, f"user_{uid}_report_{report_id}.csv")
+    return os.path.join(config.UPLOAD_FOLDER, f"user_{uid}_cleaned.csv")
 
 
 def pdf_safe(text):
@@ -132,12 +135,13 @@ def upload():
             if cleaned_df.empty:
                 return render_template("upload.html", error="All rows were removed during cleaning. Check your data values.")
 
-            cleaned_path = get_user_cleaned_path()
-            cleaned_df.to_csv(cleaned_path, index=False)
-
             kpis = calculate_kpis(cleaned_df)
             exec_summary = generate_executive_summary(cleaned_df)["summary"]
-            save_report(filename, kpis, exec_summary, user_id=session["user_id"])
+            report_id = save_report(filename, kpis, exec_summary, user_id=session["user_id"])
+
+            # Save both latest snapshot and per-report snapshot
+            cleaned_df.to_csv(get_user_cleaned_path(), index=False)
+            cleaned_df.to_csv(get_user_cleaned_path(report_id), index=False)
 
             preview_html = cleaned_df.head(10).to_html(classes="data-table", index=False)
             return render_template(
@@ -166,18 +170,30 @@ def load_demo():
     if cleaned_df is None or cleaned_df.empty:
         return render_template("upload.html", error="Could not load demo data.")
 
-    cleaned_df.to_csv(get_user_cleaned_path(), index=False)
     kpis = calculate_kpis(cleaned_df)
     exec_summary = generate_executive_summary(cleaned_df)["summary"]
-    save_report("sample_sales.csv (Demo)", kpis, exec_summary, user_id=session["user_id"])
+    report_id = save_report("sample_sales.csv (Demo)", kpis, exec_summary, user_id=session["user_id"])
 
-    return redirect(url_for("dashboard"))
+    cleaned_df.to_csv(get_user_cleaned_path(), index=False)
+    cleaned_df.to_csv(get_user_cleaned_path(report_id), index=False)
+
+    return redirect(url_for("dashboard", report_id=report_id))
 
 
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    cleaned_path = get_user_cleaned_path()
+    report_id = request.args.get("report_id", type=int)
+    if report_id is not None:
+        report = get_report_by_id(report_id, user_id=session["user_id"])
+        report_path = get_user_cleaned_path(report_id)
+        if report and os.path.exists(report_path):
+            cleaned_path = report_path
+        else:
+            cleaned_path = get_user_cleaned_path()
+    else:
+        cleaned_path = get_user_cleaned_path()
+
     if not os.path.exists(cleaned_path):
         return render_template("dashboard.html", has_data=False)
 
@@ -287,7 +303,7 @@ def download_report_pdf(report_id):
     pdf.set_text_color(15, 23, 42)
     pdf.set_xy(15, 42)
     pdf.set_font("Helvetica", "B", 13)
-    pdf.cell(0, 8, "Key Performance Metrics", ln=True)
+    pdf.cell(0, 8, "Key Performance Metrics", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.ln(2)
 
     pdf.set_font("Helvetica", "", 11)
@@ -303,13 +319,13 @@ def download_report_pdf(report_id):
         pdf.set_font("Helvetica", "B", 11)
         pdf.cell(60, 9, label, border=1, fill=True)
         pdf.set_font("Helvetica", "", 11)
-        pdf.cell(120, 9, pdf_safe(value), border=1, ln=True)
+        pdf.cell(120, 9, pdf_safe(value), border=1, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     # Executive Summary
     pdf.ln(8)
     pdf.set_x(15)
     pdf.set_font("Helvetica", "B", 13)
-    pdf.cell(0, 8, "Executive Summary", ln=True)
+    pdf.cell(0, 8, "Executive Summary", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.ln(2)
     pdf.set_x(15)
     pdf.set_font("Helvetica", "", 11)

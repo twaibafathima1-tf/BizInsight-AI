@@ -4,7 +4,7 @@
 {% block content %}
 <div class="card" style="max-width: 900px; margin: 24px auto; padding: 28px; border-radius: 12px; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
     <h1 style="margin-top: 0;">Saved Reports</h1>
-    <p style="color: #555;">Every sales upload saves a private snapshot here so you can download it anytime as a <strong>PDF</strong> or <strong>TXT</strong> file.</p>
+    <p style="color: #555;">Every sales upload saves a private snapshot here—open any past dataset on your <strong>Dashboard</strong> or download it as <strong>PDF</strong> / <strong>TXT</strong>.</p>
 
     {% if reports %}
         <div style="display: grid; gap: 16px; margin-top: 20px;">
@@ -16,6 +16,10 @@
                             <small style="color: #64748b;">Uploaded on {{ r.uploaded_at }}</small>
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a href="{{ url_for('dashboard', report_id=r.id) }}" class="btn"
+                               style="padding: 8px 14px; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem;">
+                                View on Dashboard
+                            </a>
                             <a href="{{ url_for('download_report_pdf', report_id=r.id) }}" class="btn btn-primary"
                                style="padding: 8px 14px; background: #0284c7; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem;">
                                 Download PDF

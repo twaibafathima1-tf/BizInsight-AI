@@ -7,27 +7,84 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <nav class="navbar">
-        <a href="/" class="brand">BizInsight AI</a>
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            {% if current_user %}
-                <li><a href="/upload">Upload</a></li>
-                <li><a href="/dashboard">Dashboard</a></li>
-                <li><a href="/reports">Reports</a></li>
-                <li><span style="color: #93c5fd; font-size: 0.9rem;">Hi, {{ current_user.name }}</span></li>
-                <li><a href="/logout">Logout</a></li>
-            {% else %}
-                <li><a href="/login">Login</a></li>
-                <li><a href="/register">Sign Up</a></li>
-            {% endif %}
-            <li><button id="theme-toggle" class="theme-toggle" type="button" title="Toggle theme">🌙 Dark</button></li>
-        </ul>
-    </nav>
+<div class="app-shell">
+    <!-- Left Dark Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <a href="/" class="brand-link">
+                <span class="brand-icon">📊</span>
+                <span class="brand-text">BizInsight AI</span>
+            </a>
+        </div>
 
-    <main class="container">
-        {% block content %}{% endblock %}
-    </main>
-    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+        <nav class="sidebar-nav">
+            <a href="/" class="side-link {% if request.path == '/' %}active{% endif %}">
+                <span>🏠</span> Home
+            </a>
+            {% if current_user %}
+                <a href="/dashboard" class="side-link {% if request.path == '/dashboard' %}active{% endif %}">
+                    <span>📈</span> Overview
+                </a>
+                <a href="/upload" class="side-link {% if request.path == '/upload' %}active{% endif %}">
+                    <span>⬆️</span> Upload Data
+                </a>
+                <a href="/reports" class="side-link {% if request.path == '/reports' %}active{% endif %}">
+                    <span>📄</span> Reports
+                </a>
+                <a href="/dashboard#forecast" class="side-link">
+                    <span>🔮</span> Forecasts
+                </a>
+                <a href="/dashboard#ai-advisor" class="side-link">
+                    <span>✨</span> AI Advisor
+                </a>
+
+                <div class="sidebar-divider">Planned Modules</div>
+                <span class="side-link disabled"><span>💰</span> Finance <em class="soon-badge">Soon</em></span>
+                <span class="side-link disabled"><span>📦</span> Inventory <em class="soon-badge">Soon</em></span>
+                <span class="side-link disabled"><span>👥</span> Customers <em class="soon-badge">Soon</em></span>
+                <span class="side-link disabled"><span>📣</span> Marketing <em class="soon-badge">Soon</em></span>
+                <span class="side-link disabled"><span>🧑‍💼</span> Employees <em class="soon-badge">Soon</em></span>
+            {% else %}
+                <a href="/login" class="side-link {% if request.path == '/login' %}active{% endif %}">
+                    <span>🔑</span> Login
+                </a>
+                <a href="/register" class="side-link {% if request.path == '/register' %}active{% endif %}">
+                    <span>✨</span> Sign Up
+                </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            {% if current_user %}
+                <a href="/logout" class="side-link"><span>🚪</span> Logout</a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+                <span class="topbar-title">BizInsight AI</span>
+            </div>
+            <div class="topbar-right">
+                <button id="theme-toggle" class="theme-toggle" type="button" title="Toggle theme">🌙 Dark</button>
+                {% if current_user %}
+                    <span class="user-pill">👤 {{ current_user.name }}</span>
+                {% else %}
+                    <a href="/login" class="top-auth-link">Login</a>
+                    <a href="/register" class="top-auth-btn">Sign Up</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <main class="container">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 </body>
 </html>
