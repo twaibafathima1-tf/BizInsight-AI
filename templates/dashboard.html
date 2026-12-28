@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-header">
     <h1>Sales Dashboard</h1>
-    <p class="muted-text">Key performance metrics and interactive charts from your cleaned dataset.</p>
+    <p class="muted-text">Key performance metrics, forecasts, and interactive charts from your cleaned dataset.</p>
 </div>
 
 {% if not has_data %}
@@ -72,6 +72,14 @@
         {{ charts.region_chart | safe }}
     </div>
 </section>
+
+{% if charts.forecast_chart %}
+<section class="card" style="margin-top: 1.5rem;">
+    <h3 style="margin-top: 0;">Projected Next 30 Days Revenue: ₹{{ "{:,.2f}".format(charts.forecast_total) }}</h3>
+    <p class="muted-text" style="margin-top: 0;">Simple linear trend estimate based on your filtered historical daily revenue (clamped at ₹0 minimum).</p>
+    {{ charts.forecast_chart | safe }}
+</section>
+{% endif %}
 
 <section class="card" style="margin-top: 1.5rem;">
     <h3>Top Performing Products</h3>
